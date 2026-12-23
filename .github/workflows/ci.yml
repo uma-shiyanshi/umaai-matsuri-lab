@@ -16,8 +16,9 @@ jobs:
         with:
           repository: ${{ github.repository_owner }}/umaai-next
           path: umaai_next
-          token: ${{ secrets.ENGINE_REPO_TOKEN }}
-        continue-on-error: true
+      # umaai-next 为公开仓，无需 token；此前 secret 未配置使 token 为空、checkout 失败又被掩盖，fmt 因缺并列目录而红。
+      - name: Link engine repo as sibling (path deps expect ../umaai_next)
+        run: ln -s "$PWD/umaai_next" ../umaai_next
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
