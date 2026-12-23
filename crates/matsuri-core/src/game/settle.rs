@@ -83,8 +83,8 @@ impl MatsuriGame {
     /// 技能灵感与粉丝不建模，见 `stubs.md`）
     fn apply_reward(&mut self, reward: &Reward) {
         let mut value = ActionValue::default();
-        for status in 0..5 {
-            value.status_pt[status] += reward.status;
+        for status_pt in value.status_pt.iter_mut().take(5) {
+            *status_pt += reward.status;
         }
         value.status_pt[5] += reward.skill_pt;
         value.vital += reward.vital;
@@ -238,9 +238,9 @@ mod tests {
         let before = game.uma().clone();
         game.settle_turn_end().expect("结算失败");
         assert_eq!(game.check_points[0], CheckPointResult::GreatSuccess);
-        for axis in 0..5 {
+        for (axis, before_status) in before.five_status.iter().enumerate() {
             assert_eq!(
-                game.uma().five_status[axis] - before.five_status[axis],
+                game.uma().five_status[axis] - before_status,
                 5,
                 "第 1 回大成功：五维各 +5（axis {axis}）"
             );
@@ -366,8 +366,10 @@ mod tests {
         game.check_points = [CheckPointResult::GreatSuccess; 3];
         let before = game.uma().clone();
         game.apply_career_end_reward();
-        for axis in 0..5 {
-            assert_eq!(game.uma().five_status[axis] - before.five_status[axis], 30);
+        for (after_status, before_status) in
+            game.uma().five_status.iter().zip(before.five_status.iter())
+        {
+            assert_eq!(after_status - before_status, 30);
         }
         assert_eq!(game.uma().skill_pt - before.skill_pt, 350);
 
